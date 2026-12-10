@@ -732,8 +732,12 @@ def lyric_quality_score(lines, length_ms):
     else:
         coverage = 30
 
+    # Empty timestamp lines are a normal LRC convention (instrumental
+    # gaps and pauses), and they are filtered out when displaying, so
+    # they must not sink an otherwise healthy file. Only penalize
+    # mostly-empty shells: full marks from 70% density up.
     density = len(non_empty) / len(lines)
-    density_score = int(40 * density)
+    density_score = int(40 * min(1.0, density / 0.7))
     return line_score + coverage + density_score
 
 
